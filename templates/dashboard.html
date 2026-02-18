@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+  <h2>🔒 Protected Pages</h2>
+
+  {% for page in pages %}
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0">
+
+    <div>
+      <strong>{{ page.name }}</strong>
+      <span class="badge">{{ "ENABLED" if page.globally_enabled else "DISABLED" }}</span>
+    </div>
+
+    <div class="toggle {{ 'active' if page.globally_enabled else '' }}"
+         data-id="{{ page.id }}"
+         onclick="toggleProtected(this)">
+    </div>
+
+  </div>
+  {% endfor %}
+</div>
+
+
+<div class="card">
+  <h2>🌍 Public Pages</h2>
+
+  {% for pub in public_pages %}
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0">
+
+    <div>
+      <strong>{{ pub.route }}</strong>
+      <span class="badge">
+        {% if pub.status == "live" %}LIVE{% elif pub.status == "maintenance" %}MAINTENANCE{% else %}COMING SOON{% endif %}
+      </span>
+    </div>
+
+    <div>
+      <select data-id="{{ pub.id }}" onchange="togglePublic(this)">
+        <option value="live" {% if pub.status == 'live' %}selected{% endif %}>Live</option>
+        <option value="maintenance" {% if pub.status == 'maintenance' %}selected{% endif %}>Maintenance</option>
+        <option value="coming_soon" {% if pub.status == 'coming_soon' %}selected{% endif %}>Coming Soon</option>
+      </select>
+    </div>
+
+  </div>
+  {% endfor %}
+</div>
+
+
+<div class="card">
+  <h2>📊 Usage Overview</h2>
+  <canvas id="chart"></canvas>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  // ========================
+  // Protected page toggle
+  // ========================
+  function toggleProtected(el){
+      const id = el.dataset.id;
+      fetch("/api/toggle_page/" + id)
+          .then(() => el.classList.toggle("active"));
+  }
+
+  // ========================
+  // Public page toggle
+  // ========================
+  function togglePublic(el){
+      const id = el.dataset.id;
+      const mode = el.value;
+      fetch("/api/toggle_public/" + id + "/" + mode);
+  }
+
+  // ========================
+  // Demo Chart
+  // ========================
+  new Chart(document.getElementById("chart"), {
+    type: "bar",
+    data: {
+      labels: ["Users", "Protected Pages", "Public Pages"],
+      datasets: [{
+        label: "Usage Metrics",
+        data: [12, 5, 23],
+        backgroundColor: ["#2563eb", "#22c55e", "#f59e0b"]
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+</script>
+
+{% endblock %}

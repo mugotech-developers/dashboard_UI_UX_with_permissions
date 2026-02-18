@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Control Panel</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+
+:root {
+    --bg: #f4f6f8;
+    --card: white;
+    --text: #222;
+}
+
+body.dark {
+    --bg: #111827;
+    --card: #1f2933;
+    --text: #f3f4f6;
+}
+
+body {
+    margin: 0;
+    font-family: Arial;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+}
+
+.sidebar {
+    width: 220px;
+    background: #1f2933;
+    color: white;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.sidebar a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    margin: 10px 0;
+}
+
+.main {
+    flex: 1;
+    padding: 20px;
+}
+
+.card {
+    background: var(--card);
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    transition: 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.toggle {
+    width: 40px;
+    height: 20px;
+    background: #ccc;
+    border-radius: 20px;
+    cursor: pointer;
+    position: relative;
+}
+
+.toggle.active {
+    background: #22c55e;
+}
+
+.toggle::after {
+    content: "";
+    width: 18px;
+    height: 18px;
+    background: white;
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    border-radius: 50%;
+    transition: 0.2s;
+}
+
+.toggle.active::after {
+    left: 21px;
+}
+
+.badge {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    background: #2563eb;
+    color: white;
+}
+
+button {
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        display: none;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+<h3>⚙ Admin</h3>
+<a href="/dashboard">Dashboard</a>
+<a href="/activity">Activity Logs</a>
+<a href="/logout">Logout</a>
+<button onclick="toggleTheme()">🌙 Theme</button>
+</div>
+
+<div class="main">
+{% block content %}{% endblock %}
+</div>
+
+<script>
+
+function toggleTheme(){
+    document.body.classList.toggle("dark");
+}
+
+</script>
+
+</body>
+</html>
